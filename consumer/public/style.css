@@ -1,0 +1,9 @@
+body {
+  background-color: grey;
+}
+
+button {
+  background-color: burlywood;
+  border: none;
+  color: rgb(236, 236, 236);
+}

@@ -23,6 +23,7 @@
         overflow-x: auto;
       }
     </style>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <h1>Product View Selector</h1>
@@ -31,14 +32,28 @@
 
     <button onclick="loadView('warehouse')">Load Warehouse View</button>
 
+    <button onclick="showStreamView()">Show Stream View</button>
+
     <pre id="output">
 Click a button to load data.
   </pre
     >
 
     <script>
+      // Create a stream function to allow other buttons to stop the stream,
+      // if clicked
+      let streamSource = null;
+
+      function closeStream() {
+        if (streamSource) {
+          streamSource.close();
+          streamSource = null;
+        }
+      }
+
       function loadView(viewType) {
-        const endpoint = `http://localhost:3000/file-generated?view=${viewType}`;
+        closeStream();
+        const endpoint = `http://dev320jesse.hopto.org/file-generated?view=${viewType}`;
 
         fetch(endpoint)
           .then((response) => response.json())
@@ -50,6 +65,24 @@ Click a button to load data.
             document.getElementById("output").textContent =
               "Error loading data: " + error.message;
           });
+      }
+
+      function showStreamView() {
+        closeStream();
+
+        const output = document.getElementById("output");
+        output.textContent = "Waiting for stream data...\n";
+
+        streamSource = new EventSource("http://dev320jesse.hopto.org/stream");
+
+        streamSource.onmessage = function (event) {
+          output.textContent += event.data + "\n";
+        };
+
+        streamSource.onerror = function (err) {
+          output.textContent += "\nStream error: " + err + "\n";
+          closeStream();
+        };
       }
     </script>
   </body>
